@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Miss Universe Judging & Dashboard System</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;600;700&family=Prompt:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Prompt', 'Montserrat', sans-serif;
+            background: radial-gradient(circle at top, #140d21 0%, #05020a 100%);
+        }
+        .gold-gradient {
+            background: linear-gradient(135deg, #bf953f 0%, #fcf6ba 25%, #b38728 50%, #fbf5b7 75%, #aa771c 100%);
+        }
+        .glassmorphism {
+            background: rgba(255, 255, 255, 0.02);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+    </style>
+</head>
+<body class="text-gray-100 min-h-screen flex flex-col">
+
+    <header class="py-6 text-center border-b border-purple-950/40 glassmorphism shadow-2xl">
+        <h1 class="text-2xl md:text-3xl font-bold tracking-widest gold-gradient bg-clip-text text-transparent uppercase font-['Montserrat']">BEAUTY PAGEANT VOTING SYSTEM</h1>
+        <p class="text-xs text-gray-400 mt-1.5 tracking-widest uppercase">The Ultimate Evaluation Platform</p>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 pb-12 flex-grow w-full mt-6">
+        
+        <section id="login-section" class="max-w-md mx-auto glassmorphism p-8 rounded-2xl shadow-2xl mt-12">
+            <h2 class="text-2xl font-semibold mb-6 text-center text-amber-400">เข้าสู่ระบบ / Login</h2>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">สถานะผู้ใช้งาน</label>
+                    <select id="login-role" class="w-full bg-slate-950 border border-purple-950 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-400">
+                        <option value="judge">กรรมการ (Judge)</option>
+                        <option value="admin">ผู้ดูแลระบบ (Admin)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-1">ชื่อผู้ใช้งาน (Username)</label>
+                    <input type="text" id="username" placeholder="เช่น a, b, c หรือ 123" class="w-full bg-slate-950 border border-purple-950 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <div id="password-group">
+                    <label class="block text-sm text-gray-400 mb-1">รหัสผ่าน (Password)</label>
+                    <input type="password" id="password" placeholder="••••" class="w-full bg-slate-950 border border-purple-950 rounded-lg p-2.5 text-white focus:outline-none focus:border-amber-400">
+                </div>
+                <button onclick="login()" class="w-full gold-gradient text-slate-950 font-bold p-3 rounded-lg mt-4 shadow-lg hover:opacity-90 transition duration-200 cursor-pointer">เข้าสู่ระบบ</button>
+            </div>
+            <p id="login-error" class="text-red-400 text-sm mt-3 text-center hidden">❌ ข้อมูลการเข้าสู่ระบบไม่ถูกต้อง</p>
+        </section>
+
+        <section id="judge-section" class="hidden">
+            <div id="judge-tabs-bar" class="flex flex-wrap gap-2 mb-6"></div>
+
+            <div class="flex justify-between items-center mb-6 glassmorphism p-4 rounded-xl">
+                <div>
+                    <span class="text-sm text-gray-400">ยินดีต้อนรับกรรมการ:</span>
+                    <span id="judge-name-display" class="text-lg font-bold text-amber-400 ml-2 uppercase"></span>
+                </div>
+                <button onclick="logout()" class="bg-red-950/40 hover:bg-red-900/60 text-red-300 px-4 py-1.5 rounded-lg text-sm border border-red-900/30 transition cursor-pointer">ออกจากระบบ</button>
+            </div>
+
+            <div id="judge-round-banner" class="glassmorphism p-4 rounded-xl mb-6 flex flex-wrap items-center justify-between gap-4 border-l-4 border-amber-500"></div>
+
+            <div id="contestants-scoring-list" class="space-y-3"></div>
+
+            <div class="mt-8 text-center">
+                <button onclick="submitAllScores()" class="gold-gradient text-slate-950 text-lg font-bold px-12 py-3.5 rounded-full shadow-xl hover:scale-105 transform transition duration-200 cursor-pointer">
+                    ส่งผลคะแนนทั้งหมดเข้าระบบหลังบ้าน
+                </button>
+            </div>
+        </section>
+
+        <section id="admin-section" class="hidden">
+            <div class="flex justify-between items-center mb-6 glassmorphism p-4 rounded-xl">
+                <div>
+                    <span class="text-lg font-bold text-amber-400">ระบบควบคุมหลังบ้าน (Admin System)</span>
+                </div>
+                <button onclick="logout()" class="bg-red-950/40 hover:bg-red-900/60 text-red-300 px-4 py-1.5 rounded-lg text-sm border border-red-900/30 transition cursor-pointer">ออกจากระบบ</button>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="glassmorphism p-6 rounded-2xl h-fit">
+                    <h3 class="text-lg font-bold mb-4 text-amber-300 border-b border-gray-800 pb-2">การจัดการรอบการประกวด</h3>
+                    <div class="space-y-4">
+                        <div>
+                            <p class="text-sm text-gray-400">รอบการประกวดปัจจุบัน:</p>
+                            <p id="admin-round-display" class="text-xl font-bold text-white mt-1"></p>
+                        </div>
+                        <div class="p-4 bg-slate-950 rounded-xl border border-gray-900">
+                            <h4 class="text-sm font-semibold text-purple-300 mb-2">สถานะการส่งคะแนนในรอบนี้:</h4>
+                            <div id="judges-status" class="space-y-2 text-xs text-gray-300"></div>
+                        </div>
+                        <button onclick="calculateAndAdvance()" id="btn-advance" class="w-full bg-emerald-600 hover:bg-emerald-500 text-white font-bold p-3 rounded-xl shadow-lg transition duration-200 flex justify-center items-center gap-2 cursor-pointer">
+                            <span>📊</span> ประมวลผลและตัดเข้าสู่รอบถัดไป
+                        </button>
+                        <button onclick="resetSystem()" class="w-full bg-gray-950 hover:bg-red-950/40 text-gray-500 hover:text-red-300 text-xs p-2 rounded-lg transition duration-200 cursor-pointer mt-4 border border-gray-900">
+                            🔄 รีเซ็ตระบบเริ่มต้นใหม่ทั้งหมด (Clear Data)
+                        </button>
+                    </div>
+                </div>
+
+                <div class="lg:col-span-2 glassmorphism p-6 rounded-2xl">
+                    <h3 class="text-lg font-bold mb-4 text-amber-300 border-b border-gray-800 pb-2 flex justify-between items-center">
+                        <span>📊 ตารางสรุปผลคะแนนรวมกรรมการทั้งหมด (A + B + C)</span>
+                        <span id="total-count-badge" class="text-xs bg-purple-950 text-purple-300 px-3 py-1 rounded-full border border-purple-900/30"></span>
+                    </h3>
+                    <div class="overflow-x-auto max-h-[600px] overflow-y-auto pr-1">
+                        <table class="w-full text-left border-collapse text-sm">
+                            <thead>
+                                <tr class="border-b border-gray-800 text-gray-400 font-medium">
+                                    <th class="py-3 px-2 text-center w-16">อันดับ</th>
+                                    <th class="py-3 px-4">ผู้เข้าประกวด</th>
+                                    <th class="py-3 px-4 text-center w-28">คะแนนรวม</th>
+                                    <th class="py-3 px-4 text-center w-36">สถานะ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="admin-score-table" class="divide-y divide-gray-900/60"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script>
+        const initialContestants = [
+            "Maria Emma Diamala — Côte d’Ivoire", "Yamilex Hernandez — Dominican Republic", "Faith Maria Porter — Ghana",
+            "Duygu Çakmak — Türkiye", "Vanessa Pulgarin — Colombia", "Faddya Halabi — Italy", "Suheyn Cipriani — Cebu",
+            "Talisha White — US Virgin Islands", "Sukie Cheema — USA", "Dela Deniya — Indonesia", "Melania Villalta — Costa Rica",
+            "Sanskriti Bhatta — Nepal", "Isabella Santiago — Colombia", "Priscilla Londoño — Colombia", "Angel Bhathal — Canada",
+            "Lizi Qin — China", "Kelly van den Dungen — Netherlands", "Mariana Beckov — Czech Republic", "Francia Cortés — Mexico",
+            "Samantha Quenedit — Ecuador", "Sthefany Gutiérrez — Venezuela", "Nadyalee Torre — Puerto Rico", "Tishani Perera — Sri Lanka",
+            "Elsa Kodchakorn Korntrakoon — Thailand", "Lattana Munvilay — Laos", "Imelda Schweighart — Philippines",
+            "Mejreme Hajdaraj — Kosovo", "Fationa Ndokaj — Albania", "Selene Bublitz — Argentina", "Yining Wang — Hong Kong",
+            "Makeeba Kaaya — Ghana", "Domiah Lihonde — Zambia", "Gazini Ganados — Philippines", "Elizabeth Cron — Romania",
+            "Minnie Aengman — Laos", "Zhou Peiyue — China", "Nicole Puello — Dominican Republic", "Mika — China",
+            "Keylyn Trajano — Philippines", "Siqi Jiang — China", "Danilka German Lerebours — Dominican Republic",
+            "Jana Marvanová — Czech Republic", "Azzaya Tsogt-Ochir — Mongolia", "Carry Xie Lu Dan — China", "Sonia Xuziyan — China",
+            "Tharina Botes — Thailand", "Melisha Lin — Indonesia", "Fuschia Anne Ravena — Philippines", "Qatrisha Zairyah — Singapore",
+            "Alexia Núñez — Philippines", "Thet San Andersen — Myanmar", "Sanjana Sekharmantri — India", "Yuka Oyama — Japan",
+            "Lilia Gzraryan — Armenia", "Harriotte Lane — United Kingdom", "Alexandra Zanela — Canada", "Nguyen Huong Giang — Vietnam",
+            "Chabeli Peña — Dominican Republic", "Yada Theppanom — Thailand"
+        ];
+
+        const rounds = {
+            1: { name: "Top 20", label: "Top 20", limit: 20, criteria: ["ความสวย", "การเดิน", "ชุดราตรี", "ชุดว่ายน้ำ"] },
+            2: { name: "Top 15", label: "Top 15", limit: 15, criteria: ["การเดิน", "ความสวย"] },
+            3: { name: "Top 10", label: "Top 10", limit: 10, criteria: ["ชุดราตรี", "ความสวย"] },
+            4: { name: "Top 5", label: "Top 5", limit: 5, criteria: ["การตอบคำถาม"] },
+            5: { name: "Top 3", label: "Top 3", limit: 3, criteria: ["การตอบคำถาม"] },
+            6: { name: "รอบตัดสินผู้ชนะ", label: "Winner", limit: 0, criteria: [] }
+        };
+
+        let appState = {
+            currentRoundIndex: 1,
+            contestants: [], 
+            scoresData: {}, 
+            currentUser: null,
+            userRole: null
+        };
+
+        if (localStorage.getItem("pageant_spa_state")) {
+            appState = JSON.parse(localStorage.getItem("pageant_spa_state"));
+            if(appState.currentUser && appState.userRole) {
+                showDashboard();
+            }
+        } else {
+            initDefaultState();
+        }
+
+        function initDefaultState() {
+            appState.currentRoundIndex = 1;
+            appState.scoresData = { 1: {}, 2: {}, 3: {}, 4: {}, 5: {} };
+            appState.currentUser = null;
+            appState.userRole = null;
+            appState.contestants = initialContestants.map(name => ({
+                name: name,
+                status: "active"
+            }));
+            saveState();
+        }
+
+        function saveState() {
+            localStorage.setItem("pageant_spa_state", JSON.stringify(appState));
+        }
+
+        function login() {
+            const role = document.getElementById("login-role").value;
+            const u = document.getElementById("username").value.trim().toLowerCase();
+            const p = document.getElementById("password").value.trim();
+            const errorLabel = document.getElementById("login-error");
+
+            errorLabel.classList.add("hidden");
+
+            if (role === "admin") {
+                if (u === "123" && p === "123") {
+                    appState.currentUser = "admin";
+                    appState.userRole = "admin";
+                    saveState();
+                    showDashboard();
+                } else {
+                    errorLabel.classList.remove("hidden");
+                }
+            } else if (role === "judge") {
+                if ((u === "a" || u === "b" || u === "c") && p === "1") {
+                    appState.currentUser = u;
+                    appState.userRole = "judge";
+                    saveState();
+                    showDashboard();
+                } else {
+                    errorLabel.classList.remove("hidden");
+                }
+            }
+        }
+
+        function logout() {
+            appState.currentUser = null;
+            appState.userRole = null;
+            saveState();
+            document.getElementById("login-section").classList.remove("hidden");
+            document.getElementById("judge-section").classList.add("hidden");
+            document.getElementById("admin-section").classList.add("hidden");
+        }
+
+        function showDashboard() {
+            document.getElementById("login-section").classList.add("hidden");
+            if (appState.userRole === "judge") {
+                document.getElementById("judge-section").classList.remove("hidden");
+                setupJudgeDashboard();
+            } else if (appState.userRole === "admin") {
+                document.getElementById("admin-section").classList.remove("hidden");
+                setupAdminDashboard();
+            }
+        }
+
+        // ฟังก์ชันสร้างหน้าจอให้คะแนนของกรรมการตามตัวอย่างดีไซน์ใหม่
+        function setupJudgeDashboard() {
+            const roundIdx = appState.currentRoundIndex;
+            const roundInfo = rounds[roundIdx];
+            const activeContestants = appState.contestants.filter(c => c.status === "active");
+            
+            // 1. เรนเดอร์แท็บนำทางรอบประกวดด้านบน (Top Navigation Tabs)
+            const tabsBar = document.getElementById("judge-tabs-bar");
+            tabsBar.innerHTML = "";
+            for(let i=1; i<=5; i++) {
+                const r = rounds[i];
+                const isActive = (i === roundIdx);
+                const isPassed = (i < roundIdx);
+                
+                let tabClass = "px-4 py-2 rounded-lg text-xs font-semibold tracking-wider transition uppercase flex items-center gap-1.5 ";
+                if(isActive) {
+                    tabClass += "gold-gradient text-slate-950 shadow-md font-bold";
+                } else if(isPassed) {
+                    tabClass += "bg-purple-950/40 text-purple-400/60 border border-purple-900/30 cursor-not-allowed";
+                } else {
+                    tabClass += "bg-slate-950 text-gray-500 border border-gray-900 cursor-not-allowed";
+                }
+
+                tabsBar.innerHTML += `
+                    <div class="${tabClass}">
+                        <span>${r.name}</span>
+                        ${isPassed ? '✓' : (isActive ? '' : '🔒')}
+                    </div>
+                `;
+            }
+
+            const bannerContainer = document.getElementById("judge-round-banner");
+            const listContainer = document.getElementById("contestants-scoring-list");
+            
+            if (roundIdx >= 6) {
+                bannerContainer.innerHTML = "<div>🏁 การคัดเลือกและลงคะแนนเสร็จสิ้นเรียบร้อยแล้ว</div>";
+                listContainer.innerHTML = "";
+                return;
+            }
+
+            // 2. เรนเดอร์ Sub-header Banner รายละเอียดรอบ
+            const maxScorePerPerson = roundInfo.criteria.length * 10;
+            let criteriaPills = roundInfo.criteria.map(c => `<span class="bg-purple-950 text-purple-300 border border-purple-800/40 text-xs px-2.5 py-0.5 rounded-md font-medium">${c}</span>`).join(" ");
+            
+            bannerContainer.innerHTML = `
+                <div class="flex items-center gap-4 flex-wrap">
+                    <span class="bg-amber-400 text-slate-950 text-xs font-bold px-3 py-1 rounded font-mono uppercase tracking-wider">${roundInfo.name}</span>
+                    <span class="text-sm text-gray-200 font-medium">ผู้เข้าแข่งขัน <strong class="text-amber-400 text-base font-mono">${activeContestants.length}</strong> คน</span>
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-sm text-gray-400">เกณฑ์การให้คะแนน:</span>
+                        <div class="flex gap-1 flex-wrap">${criteriaPills}</div>
+                    </div>
+                </div>
+                <div class="text-sm text-gray-300 bg-slate-950/60 px-3 py-1.5 rounded-lg border border-gray-900">
+                    คะแนนสูงสุด/คน: <strong class="text-amber-400 font-mono text-base">${maxScorePerPerson}</strong>
+                </div>
+            `;
+
+            // 3. เรนเดอร์แบบฟอร์มรายชื่อแนวแถวยาว (Horizontal Rows List)
+            listContainer.innerHTML = "";
+            activeContestants.forEach((c, index) => {
+                let criteriaInputs = "";
+                let rowInitialTotal = 0;
+
+                roundInfo.criteria.forEach(crit => {
+                    let oldScore = 0;
+                    if(appState.scoresData[roundIdx]?.[appState.currentUser]?.[c.name]?.[crit]) {
+                        oldScore = appState.scoresData[roundIdx][appState.currentUser][c.name][crit];
+                    }
+                    rowInitialTotal += oldScore;
+
+                    criteriaInputs += `
+                        <div class="flex flex-col items-center min-w-[70px]">
+                            <label class="text-[11px] text-gray-400 mb-1 font-light tracking-wide">${crit}</label>
+                            <input type="number" min="0" max="10" step="1" value="${oldScore || ''}" placeholder="—"
+                                data-name="${c.name}" data-crit="${crit}" 
+                                oninput="validateAndCalcLiveTotal(this, ${index})"
+                                class="score-input-row-${index} w-16 bg-slate-950 border border-purple-950/80 rounded-lg p-2 text-center text-amber-400 font-bold focus:outline-none focus:border-amber-400 text-sm shadow-inner">
+                        </div>
+                    `;
+                });
+
+                // แยกชื่อนางงามและประเทศเพื่อความสวยงาม
+                let parts = c.name.split("—");
+                let nameMain = parts[0].trim();
+                let subCountry = parts[1] ? parts[1].trim() : "";
+
+                const row = document.createElement("div");
+                row.className = "glassmorphism p-4 rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4 border border-gray-900/60 hover:border-purple-500/20 transition duration-200";
+                row.innerHTML = `
+                    <div class="flex items-center gap-4 grow">
+                        <div class="w-11 h-11 rounded-full border border-purple-500/20 flex items-center justify-center text-amber-400/90 font-bold font-mono text-base bg-purple-950/10 shrink-0">
+                            ${index + 1}
+                        </div>
+                        <div class="flex flex-col truncate">
+                            <h4 class="font-bold text-base text-gray-100 tracking-wide truncate">${nameMain}</h4>
+                            ${subCountry ? `<p class="text-xs text-gray-400 font-light mt-0.5 tracking-wider">${subCountry}</p>` : ''}
+                        </div>
+                    </div>
+                    
+                    <div class="flex items-center gap-6 justify-between md:justify-end shrink-0">
+                        <div class="flex items-center gap-3 bg-slate-950/30 p-2 rounded-xl border border-purple-950/20">
+                            ${criteriaInputs}
+                        </div>
+                        
+                        <div class="flex flex-col items-center justify-center min-w-[65px] text-center border-l border-gray-800 pl-4">
+                            <span id="live-total-${index}" class="text-2xl font-bold text-amber-400 font-mono tracking-tight">${rowInitialTotal}</span>
+                            <span class="text-[10px] text-gray-500 font-mono tracking-widest mt-0.5">/ ${maxScorePerPerson}</span>
+                        </div>
+                    </div>
+                `;
+                listContainer.appendChild(row);
+            });
+        }
+
+        // ฟังก์ชันระบบคำนวณบวกคะแนนรวมแถวสดๆ บนหน้าจอ (Live Score Calculator)
+        function validateAndCalcLiveTotal(input, rowIndex) {
+            if (parseFloat(input.value) > 10) input.value = 10;
+            if (parseFloat(input.value) < 0) input.value = 0;
+
+            const rowInputs = document.querySelectorAll(`.score-input-row-${rowIndex}`);
+            let rowSum = 0;
+            rowInputs.forEach(inp => {
+                rowSum += parseFloat(inp.value) || 0;
+            });
+            
+            document.getElementById(`live-total-${rowIndex}`).innerText = rowSum;
+        }
+
+        function submitAllScores() {
+            const roundIdx = appState.currentRoundIndex;
+            const judgeId = appState.currentUser;
+            
+            if (roundIdx >= 6) return alert("จบการประกวดแล้ว ไม่สามารถส่งผลคะแนนได้");
+
+            if (!appState.scoresData[roundIdx]) appState.scoresData[roundIdx] = {};
+            if (!appState.scoresData[roundIdx][judgeId]) appState.scoresData[roundIdx][judgeId] = {};
+
+            const activeContestants = appState.contestants.filter(c => c.status === "active");
+            
+            activeContestants.forEach((c, index) => {
+                const rowInputs = document.querySelectorAll(`.score-input-row-${index}`);
+                if(!appState.scoresData[roundIdx][judgeId][c.name]) {
+                    appState.scoresData[roundIdx][judgeId][c.name] = {};
+                }
+                
+                rowInputs.forEach(input => {
+                    const crit = input.getAttribute("data-crit");
+                    const val = parseFloat(input.value) || 0;
+                    appState.scoresData[roundIdx][judgeId][c.name][crit] = val;
+                });
+            });
+
+            saveState();
+            alert(`🎉 บันทึกชุดข้อมูลและส่งผลคะแนนรอบ ${rounds[roundIdx].name} เข้าฐานข้อมูลหลักเรียบร้อยแล้ว!`);
+        }
+
+        function setupAdminDashboard() {
+            const roundIdx = appState.currentRoundIndex;
+            const roundInfo = rounds[roundIdx];
+            
+            document.getElementById("admin-round-display").innerText = roundInfo.name;
+
+            const statusDiv = document.getElementById("judges-status");
+            statusDiv.innerHTML = "";
+            
+            ["a", "b", "c"].forEach(j => {
+                const hasVoted = appState.scoresData[roundIdx] && appState.scoresData[roundIdx][j] && Object.keys(appState.scoresData[roundIdx][j]).length > 0;
+                statusDiv.innerHTML += `
+                    <div class="flex justify-between items-center bg-slate-900 p-2 rounded border border-gray-900">
+                        <span class="uppercase font-bold text-gray-400">กรรมการ ${j}:</span>
+                        <span class="${hasVoted ? 'text-emerald-400 font-bold' : 'text-amber-500'}">
+                            ${hasVoted ? '✓ ส่งคะแนนแล้ว' : '⏳ รอดำเนินการ'}
+                        </span>
+                    </div>
+                `;
+            });
+
+            if(roundIdx >= 6) {
+                document.getElementById("btn-advance").style.display = 'none';
+            } else {
+                document.getElementById("btn-advance").style.display = 'flex';
+            }
+
+            updateAdminScoreTable();
+        }
+
+        function updateAdminScoreTable() {
+            const tableBody = document.getElementById("admin-score-table");
+            tableBody.innerHTML = "";
+            const roundIdx = appState.currentRoundIndex;
+            
+            let processedList = appState.contestants.map(c => {
+                let totalScore = 0;
+                ["a", "b", "c"].forEach(j => {
+                    const judgeRoundData = appState.scoresData[roundIdx]?.[j]?.[c.name];
+                    if (judgeRoundData) {
+                        Object.values(judgeRoundData).forEach(score => {
+                            totalScore += score;
+                        });
+                    }
+                });
+                
+                return {
+                    name: c.name,
+                    status: c.status,
+                    currentRoundScore: totalScore
+                };
+            });
+
+            let activeGroup = processedList.filter(item => item.status === "active");
+            let eliminatedGroup = processedList.filter(item => item.status === "eliminated");
+
+            activeGroup.sort((a, b) => b.currentRoundScore - a.currentRoundScore);
+            let finalDisplayList = [...activeGroup, ...eliminatedGroup];
+
+            document.getElementById("total-count-badge").innerText = `รายชื่อในระบบทั้งหมด ${finalDisplayList.length} คน`;
+
+            finalDisplayList.forEach((c, index) => {
+                const tr = document.createElement("tr");
+                tr.className = `border-b border-gray-900/40 hover:bg-white/5 transition ${c.status === 'eliminated' ? 'opacity-25 bg-red-950/5' : ''}`;
+                
+                let rankDisplay = index + 1;
+                let statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs bg-emerald-500/10 text-emerald-400 border border-emerald-500/20 font-medium">Active</span>`;
+                
+                if (c.status === 'eliminated') {
+                    rankDisplay = "-";
+                    statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs bg-red-500/10 text-red-400 border border-red-500/20">ตกรอบ</span>`;
+                } else if (roundIdx >= 6) {
+                    rankDisplay = index + 1;
+                    if(index === 0) statusBadge = `<span class="px-3 py-1 rounded-full text-xs font-bold gold-gradient text-slate-950 shadow-md">👑 WINNER (MISS UNIVERSE)</span>`;
+                    else if(index === 1) statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs bg-slate-200 text-slate-900 font-bold">1st Runner-up</span>`;
+                    else if(index === 2) statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs bg-amber-800 text-amber-100 font-bold">2nd Runner-up</span>`;
+                    else statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-xs bg-purple-950 text-purple-300">Top 5</span>`;
+                }
+
+                tr.innerHTML = `
+                    <td class="py-3.5 px-2 text-center font-bold text-amber-400 font-mono">${rankDisplay}</td>
+                    <td class="py-3.5 px-4 font-semibold text-gray-200">${c.name}</td>
+                    <td class="py-3.5 px-4 text-center font-mono font-bold text-base text-purple-400">${c.currentRoundScore}</td>
+                    <td class="py-3.5 px-4 text-center">${statusBadge}</td>
+                `;
+                tableBody.appendChild(tr);
+            });
+        }
+
+        function calculateAndAdvance() {
+            const currentRoundIdx = appState.currentRoundIndex;
+            if (currentRoundIdx >= 6) return;
+
+            let missingJudges = [];
+            ["a", "b", "c"].forEach(j => {
+                if (!appState.scoresData[currentRoundIdx]?.[j] || Object.keys(appState.scoresData[currentRoundIdx][j]).length === 0) {
+                    missingJudges.push(j.toUpperCase());
+                }
+            });
+
+            if (missingJudges.length > 0) {
+                if (!confirm(`⚠️ กรรมการกลุ่ม [${missingJudges.join(", ")}] ยังไม่ส่งคะแนนในรอบนี้ ยืนยันที่จะข้ามและตัดคะแนนเลยหรือไม่?`)) {
+                    return;
+                }
+            }
+
+            let activeContestants = appState.contestants.filter(c => c.status === "active");
+            let listWithScores = activeContestants.map(c => {
+                let scoreSum = 0;
+                ["a", "b", "c"].forEach(j => {
+                    const judgeRoundData = appState.scoresData[currentRoundIdx]?.[j]?.[c.name];
+                    if (judgeRoundData) {
+                        Object.values(judgeRoundData).forEach(score => { scoreSum += score; });
+                    }
+                });
+                return { name: c.name, score: scoreSum };
+            });
+
+            listWithScores.sort((a, b) => b.score - a.score);
+            const quotaLimit = rounds[currentRoundIdx].limit;
+
+            appState.contestants.forEach(c => {
+                if (c.status === "active") {
+                    const rankIdx = listWithScores.findIndex(item => item.name === c.name);
+                    if (rankIdx >= quotaLimit) {
+                        c.status = "eliminated";
+                    }
+                }
+            });
+
+            appState.currentRoundIndex += 1;
+            saveState();
+
+            if (appState.currentRoundIndex === 6) {
+                alert(`👑 ประมวลผลและตัดเข้าสู่รอบประกาศผลรางวัลเรียบร้อยแล้ว!`);
+            } else {
+                alert(`ระบบได้ตัดรายชื่อเข้าสู่รอบ "${rounds[appState.currentRoundIndex].name}" เรียบร้อยแล้วค่ะ!`);
+            }
+            
+            setupAdminDashboard();
+        }
+
+        function resetSystem() {
+            if (confirm("🚨 คุณต้องการล้างฐานข้อมูลการลงคะแนนทั้งหมดกลับไปเริ่มต้นใหม่ใช่หรือไม่?")) {
+                localStorage.removeItem("pageant_spa_state");
+                initDefaultState();
+                alert("รีเซ็ตสเตตัสระบบเรียบร้อยแล้ว");
+                logout();
+            }
+        }
+    </script>
+</body>
+</html>
